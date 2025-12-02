@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Take Exam</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .question { margin: 20px 0; padding: 15px; border: 1px solid #ddd; }
+        .options { margin: 10px 0; }
+        .option { margin: 5px 0; }
+        button { padding: 10px 20px; margin: 10px 5px; }
+    </style>
+</head>
+<body>
+    <h1 th:text="${exam.title}">Exam Title</h1>
+    <p th:text="${exam.description}">Exam Description</p>
+    <p><strong>Duration:</strong> <span th:text="${exam.durationMinutes}">60</span> minutes</p>
+
+    <form method="post" th:action="@{/student/exam/{id}/submit(id=${exam.id})}">
+        <div th:each="question, iterStat : ${exam.questions}" class="question">
+            <h3 th:text="'Question ' + ${iterStat.count}">Question 1</h3>
+            <p th:text="${question.questionText}">Question text</p>
+            
+            <div class="options" th:if="${question.questionType.name() == 'MULTIPLE_CHOICE'}">
+                <div th:each="option : ${question.options}" class="option">
+                    <input type="radio" th:name="'answer_' + ${question.id}" th:value="${option}" th:id="'q' + ${question.id} + '_' + ${option}">
+                    <label th:for="'q' + ${question.id} + '_' + ${option}" th:text="${option}">Option</label>
+                </div>
+            </div>
+            
+            <div class="options" th:if="${question.questionType.name() == 'TRUE_FALSE'}">
+                <div class="option">
+                    <input type="radio" th:name="'answer_' + ${question.id}" value="True" th:id="'q' + ${question.id} + '_true'">
+                    <label th:for="'q' + ${question.id} + '_true'">True</label>
+                </div>
+                <div class="option">
+                    <input type="radio" th:name="'answer_' + ${question.id}" value="False" th:id="'q' + ${question.id} + '_false'">
+                    <label th:for="'q' + ${question.id} + '_false'">False</label>
+                </div>
+            </div>
+        </div>
+        
+        <button type="submit">Submit Exam</button>
+        <a th:href="@{/student/dashboard}"><button type="button">Back to Dashboard</button></a>
+    </form>
+</body>
+</html>

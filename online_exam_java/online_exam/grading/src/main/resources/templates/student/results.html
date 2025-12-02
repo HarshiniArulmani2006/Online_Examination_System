@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Exam Results</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; font-weight: bold; }
+        button { padding: 10px 20px; margin: 10px 5px; }
+    </style>
+</head>
+<body>
+    <h1>Exam Results</h1>
+    <div class="success">
+        <p>✓ Exam submitted successfully!</p>
+        <p>Your answers have been recorded and will be graded automatically.</p>
+    </div>
+    
+    <a th:href="@{/student/dashboard}"><button>Back to Dashboard</button></a>
+</body>
+</html>

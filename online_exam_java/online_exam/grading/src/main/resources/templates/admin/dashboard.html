@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard - Online Exam System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #3498db; }
+        .stat-label { color: #7f8c8d; margin-top: 0.5rem; }
+        .section { background: white; margin: 1rem 0; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .btn { padding: 0.75rem 1.5rem; margin: 0.25rem; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; font-weight: 500; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn:hover { opacity: 0.9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ecf0f1; }
+        th { background: #f8f9fa; font-weight: 600; }
+        .badge { padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.75rem; font-weight: 500; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎓 Admin Dashboard</h1>
+        <div>
+            <span>Welcome, <strong th:text="${user.fullName}">Administrator</strong></span>
+            <a href="/logout" class="btn btn-danger" style="margin-left: 1rem;">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Cards -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">1</div>
+                <div class="stat-label">Active Exams</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">4</div>
+                <div class="stat-label">Questions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Exam Attempts</div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <!-- System Management -->
+            <div class="section">
+                <h3>🔧 System Management</h3>
+                <p>Access system tools and database</p>
+                <div style="margin-top: 1rem;">
+                    <a href="/h2-console" target="_blank" class="btn btn-primary">📊 Database Console</a>
+                    <a href="/api/exams" target="_blank" class="btn btn-success">📋 View Exams (API)</a>
+                    <a href="/api/questions" target="_blank" class="btn btn-warning">❓ View Questions (API)</a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section">
+                <h3>⚡ Quick Actions</h3>
+                <p>Common administrative tasks</p>
+                <div style="margin-top: 1rem;">
+                    <button class="btn btn-primary" onclick="refreshStats()">🔄 Refresh Stats</button>
+                    <button class="btn btn-success" onclick="exportData()">📤 Export Data</button>
+                    <button class="btn btn-warning" onclick="viewLogs()">📝 View Logs</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Access Info -->
+        <div class="section">
+            <h3>🗄️ Database Access Information</h3>
+            <table>
+                <tr><th>Property</th><th>Value</th></tr>
+                <tr><td><strong>Database Type</strong></td><td>H2 In-Memory Database</td></tr>
+                <tr><td><strong>JDBC URL</strong></td><td><code>jdbc:h2:mem:testdb</code></td></tr>
+                <tr><td><strong>Username</strong></td><td><code>sa</code></td></tr>
+                <tr><td><strong>Password</strong></td><td><code>password</code></td></tr>
+                <tr><td><strong>Console URL</strong></td><td><a href="/h2-console" target="_blank">http://localhost:8080/h2-console</a></td></tr>
+            </table>
+        </div>
+
+        <!-- API Endpoints -->
+        <div class="section">
+            <h3>🔗 API Endpoints for Data Access</h3>
+            <table>
+                <tr><th>Endpoint</th><th>Method</th><th>Description</th><th>Action</th></tr>
+                <tr>
+                    <td><code>/api/exams</code></td>
+                    <td><span class="badge badge-success">GET</span></td>
+                    <td>Get all exams</td>
+                    <td><a href="/api/exams" target="_blank" class="btn btn-primary">View</a></td>
+                </tr>
+                <tr>
+                    <td><code>/api/questions</code></td>
+                    <td><span class="badge badge-success">GET</span></td>
+                    <td>Get all questions</td>
+                    <td><a href="/api/questions" target="_blank" class="btn btn-primary">View</a></td>
+                </tr>
+                <tr>
+                    <td><code>/api/attempts/my-attempts</code></td>
+                    <td><span class="badge badge-success">GET</span></td>
+                    <td>Get exam attempts</td>
+                    <td><a href="/api/attempts/my-attempts" target="_blank" class="btn btn-primary">View</a></td>
+                </tr>
+                <tr>
+                    <td><code>/api/feedback/all</code></td>
+                    <td><span class="badge badge-success">GET</span></td>
+                    <td>Get all feedback</td>
+                    <td><a href="/api/feedback/all" target="_blank" class="btn btn-primary">View</a></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Important Tables -->
+        <div class="section">
+            <h3>📋 Important Database Tables</h3>
+            <div class="grid">
+                <div>
+                    <h4>Core Tables:</h4>
+                    <ul>
+                        <li><strong>USERS</strong> - All system users</li>
+                        <li><strong>EXAMS</strong> - Exam definitions</li>
+                        <li><strong>QUESTIONS</strong> - Question bank</li>
+                        <li><strong>EXAM_ATTEMPTS</strong> - Student exam sessions</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Result Tables:</h4>
+                    <ul>
+                        <li><strong>STUDENT_ANSWERS</strong> - Individual answers</li>
+                        <li><strong>FEEDBACK</strong> - Student feedback</li>
+                        <li><strong>EXAM_QUESTIONS</strong> - Exam-question mapping</li>
+                        <li><strong>QUESTION_OPTIONS</strong> - Multiple choice options</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Queries -->
+        <div class="section">
+            <h3>📊 Sample SQL Queries for Results</h3>
+            <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-top: 1rem;">
+                <h4>View All Exam Results:</h4>
+                <code>SELECT u.username, u.full_name, e.title, ea.score, ea.total_questions, ea.status, ea.submitted_at 
+FROM exam_attempts ea 
+JOIN users u ON ea.user_id = u.id 
+JOIN exams e ON ea.exam_id = e.id;</code>
+
+                <h4 style="margin-top: 1rem;">View Student Answers:</h4>
+                <code>SELECT u.username, q.question_text, sa.selected_answer, sa.is_correct, sa.points_earned 
+FROM student_answers sa 
+JOIN exam_attempts ea ON sa.exam_attempt_id = ea.id 
+JOIN users u ON ea.user_id = u.id 
+JOIN questions q ON sa.question_id = q.id;</code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function refreshStats() {
+            alert('Stats refreshed! Check the API endpoints for latest data.');
+        }
+        
+        function exportData() {
+            alert('Use H2 Console to export data: SCRIPT TO \'backup.sql\'');
+        }
+        
+        function viewLogs() {
+            alert('Check application logs in the console where you started the server.');
+        }
+    </script>
+</body>
+</html>

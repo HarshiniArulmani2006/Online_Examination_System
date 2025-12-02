@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-GradingApplication<grading>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.exam.grading.GradingApplication",
+            "projectName": "grading",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
